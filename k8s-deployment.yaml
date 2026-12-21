@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tutocore-demo
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: tutocore-demo
+  template:
+    metadata:
+      labels:
+        app: tutocore-demo
+    spec:
+      containers:
+        - name: web
+          image: python:3.12-slim
+          command: ["python", "-m", "http.server", "8080"]
+          ports:
+            - containerPort: 8080
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "250m"
+              memory: "256Mi"
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 8080
+            initialDelaySeconds: 3
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: tutocore-demo-svc
+spec:
+  selector:
+    app: tutocore-demo
+  ports:
+    - port: 80
+      targetPort: 8080
